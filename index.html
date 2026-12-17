@@ -1463,6 +1463,7 @@
                             <option value="2569" selected>2569</option>
                             <option value="2570">2570</option>
                         </select>
+                        <input type="text" id="daily-year-input" inputmode="numeric" maxlength="4" placeholder="พิมพ์ปี พ.ศ." title="แอดมินพิมพ์ปี พ.ศ. เอง แล้วกด Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomYear('daily', this);}" onchange="setCustomYear('daily', this)" class="admin-only hidden w-24 border rounded-lg px-2 py-1 font-semibold text-center focus:outline-none bg-brand-800 text-white border-brand-600 placeholder-brand-300">
                     </div>
                 </div>
 
@@ -1519,6 +1520,7 @@
                             <option value="2569" selected>2569</option>
                             <option value="2570">2570</option>
                         </select>
+                        <input type="text" id="plan-year-input" inputmode="numeric" maxlength="4" placeholder="พิมพ์ปี พ.ศ." title="แอดมินพิมพ์ปี พ.ศ. เอง แล้วกด Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomYear('plan', this);}" onchange="setCustomYear('plan', this)" class="admin-only hidden w-24 border rounded-lg px-2 py-1 font-semibold text-center focus:outline-none bg-indigo-800 text-white border-indigo-600 placeholder-indigo-300">
                     </div>
                 </div>
 
@@ -1574,6 +1576,7 @@
                             <option value="2569" selected>2569</option>
                             <option value="2570">2570</option>
                         </select>
+                        <input type="text" id="monthly-year-input" inputmode="numeric" maxlength="4" placeholder="พิมพ์ปี พ.ศ." title="แอดมินพิมพ์ปี พ.ศ. เอง แล้วกด Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();setCustomYear('monthly', this);}" onchange="setCustomYear('monthly', this)" class="admin-only hidden w-24 border rounded-lg px-2 py-1 font-semibold text-center focus:outline-none bg-slate-700 text-white border-slate-600 placeholder-slate-400">
                     </div>
                 </div>
 
@@ -2074,6 +2077,38 @@
         // ==========================================
         // 2. ตัวช่วยจัดการเดือน/ปี และจำนวนวันในเดือนของแต่ละหมวด
         // ==========================================
+        function ensureYearOption(sel, year) {
+            if (!sel || !year) return;
+            const y = String(year);
+            if (![...sel.options].some(o => o.value === y)) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                let placed = false;
+                for (const o of sel.options) {
+                    if (parseInt(o.value, 10) > parseInt(y, 10)) { sel.insertBefore(opt, o); placed = true; break; }
+                }
+                if (!placed) sel.appendChild(opt);
+            }
+        }
+
+        function setCustomYear(type, inputEl) {
+            if (!requireAdminGuard()) return;
+            const raw = (inputEl.value || '').trim().replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d));
+            if (!raw) return;
+            const y = parseInt(raw, 10);
+            if (!/^\d{4}$/.test(raw) || y < 2400 || y > 2700) {
+                showToast('กรุณาพิมพ์ปี พ.ศ. 4 หลัก (2400–2700)');
+                return;
+            }
+            const sel = document.getElementById(`${type}-year-select`);
+            ensureYearOption(sel, y);
+            sel.value = String(y);
+            inputEl.value = '';
+            inputEl.blur();
+            onSectionPeriodChange(type);
+        }
+
         function getSectionPeriod(type) {
             const monthIdx = parseInt(document.getElementById(`${type}-month-select`).value, 10);
             const thaiYear = parseInt(document.getElementById(`${type}-year-select`).value, 10);
@@ -2292,11 +2327,11 @@
             const _sa = document.getElementById('monthly-sign-approver'); if (_sa && m.monthlySignApprover) _sa.value = m.monthlySignApprover;
             if (opts.viewMeta !== false) {
                 if (m.dailyMonth !== undefined) document.getElementById('daily-month-select').value = m.dailyMonth;
-                if (m.dailyYear) document.getElementById('daily-year-select').value = m.dailyYear;
+                if (m.dailyYear) { const _ys = document.getElementById('daily-year-select'); ensureYearOption(_ys, m.dailyYear); _ys.value = m.dailyYear; }
                 if (m.planMonth !== undefined) document.getElementById('plan-month-select').value = m.planMonth;
-                if (m.planYear) document.getElementById('plan-year-select').value = m.planYear;
+                if (m.planYear) { const _ys = document.getElementById('plan-year-select'); ensureYearOption(_ys, m.planYear); _ys.value = m.planYear; }
                 if (m.monthlyMonth !== undefined) document.getElementById('monthly-month-select').value = m.monthlyMonth;
-                if (m.monthlyYear) document.getElementById('monthly-year-select').value = m.monthlyYear;
+                if (m.monthlyYear) { const _ys = document.getElementById('monthly-year-select'); ensureYearOption(_ys, m.monthlyYear); _ys.value = m.monthlyYear; }
             }
         }
 
@@ -3014,7 +3049,7 @@
                 const mSel = document.getElementById('monthly-month-select');
                 const ySel = document.getElementById('monthly-year-select');
                 if (mSel && mStr !== undefined) mSel.value = mStr;
-                if (ySel && yStr) ySel.value = yStr;
+                if (ySel && yStr) { ensureYearOption(ySel, yStr); ySel.value = yStr; }
             }
             const itemFilter = document.getElementById('monthly-item-filter');
             if (itemFilter && machineIdx >= 0) {
