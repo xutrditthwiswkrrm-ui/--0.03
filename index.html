@@ -2750,7 +2750,7 @@
                         <div class="flex items-center gap-3 min-w-0 flex-1">
                             ${renderImageBadgeHtml(cfg.type, rowIdx, item)}
                             <div class="min-w-0 flex-1">
-                                <div class="text-[11px] font-bold text-slate-400">#${rowIdx + 1} • <span class="${cfg.codeClass}">${escapeHtml(item[cfg.codeField])}</span></div>
+                                <div class="text-[11px] font-bold text-slate-400">#${rowIdx + 1} • <span contenteditable="${isAdmin}" ${isAdmin ? `onblur="updateRowMeta('${cfg.type}', ${rowIdx}, '${cfg.codeField}', this.innerText)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"` : ''} onclick="if(${isAdmin}) event.stopPropagation()" class="${cfg.codeClass}">${escapeHtml(item[cfg.codeField])}</span></div>
                                 <div contenteditable="${isAdmin}" ${isAdmin ? `onblur="updateRowMeta('${cfg.type}', ${rowIdx}, '${cfg.nameField}', this.innerText)"` : ''} onclick="if(${isAdmin}) event.stopPropagation()" class="text-sm font-bold text-slate-900 leading-snug whitespace-normal">${escapeHtml(item[cfg.nameField])}</div>
                                 <div contenteditable="${isAdmin}" ${isAdmin ? `onblur="updateRowMeta('${cfg.type}', ${rowIdx}, 'remark', this.innerText)"` : ''} onclick="if(${isAdmin}) event.stopPropagation()" class="text-xs text-slate-500 leading-snug whitespace-normal break-words">${escapeHtml(item.remark)}</div>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] font-semibold">
